@@ -61,7 +61,7 @@ sleep 5
 
 # 获取ngrok URL
 NGROK_URL=""
-MAX_RETRIES=15
+MAX_RETRIES=20
 RETRY=0
 
 echo "   正在获取ngrok访问地址..."
@@ -82,13 +82,15 @@ except Exception as e:
     pass
 " 2>/dev/null)
     
-    if [ -n "$NGROK_URL" ] && [ "$NGROK_URL" != "None" ]; then
+    if [ -n "$NGROK_URL" ] && [ "$NGROK_URL" != "None" ] && [ -n "$(echo $NGROK_URL | grep -E 'https?://')" ]; then
         break
     fi
     
     RETRY=$((RETRY + 1))
     sleep 1
-    echo -n "."
+    if [ $((RETRY % 3)) -eq 0 ]; then
+        echo -n "."
+    fi
 done
 echo ""
 
@@ -105,14 +107,39 @@ echo ""
 echo "📊 本地访问:"
 echo "   http://localhost:8000"
 echo ""
-if [ -n "$NGROK_URL" ]; then
-    echo "📱 移动端访问:"
+# 如果第一次获取失败，再尝试一次
+if [ -z "$NGROK_URL" ] || [ "$NGROK_URL" == "None" ]; then
+    sleep 2
+    NGROK_URL=$(curl -s http://localhost:4040/api/tunnels 2>/dev/null | python3 -c "
+import sys, json
+try:
+    data = json.load(sys.stdin)
+    tunnels = data.get('tunnels', [])
+    if tunnels:
+        for t in tunnels:
+            url = t.get('public_url', '')
+            if url and ('https://' in url or 'http://' in url):
+                print(url)
+                break
+except:
+    pass
+" 2>/dev/null)
+fi
+
+if [ -n "$NGROK_URL" ] && [ "$NGROK_URL" != "None" ] && [ -n "$(echo $NGROK_URL | grep -E 'https?://')" ]; then
+    echo "📱 手机端访问地址:"
     echo "   $NGROK_URL"
     echo ""
     echo "💡 在手机浏览器访问上面的地址即可使用！"
+    echo ""
+    # 保存到文件
+    echo "$NGROK_URL" > mobile_url.txt
+    echo "💾 已保存到: mobile_url.txt"
 else
-    echo "⚠️  无法获取ngrok URL，请检查ngrok.log"
-    echo "   或者手动查看: curl http://localhost:4040/api/tunnels"
+    echo "⚠️  无法获取ngrok URL，请检查："
+    echo "   1. 查看ngrok日志: tail -f ngrok.log"
+    echo "   2. 手动查看: curl http://localhost:4040/api/tunnels | python3 -m json.tool"
+    echo "   3. 等待几秒后运行: ./get_mobile_url.sh"
 fi
 echo ""
 echo "📝 日志文件:"
