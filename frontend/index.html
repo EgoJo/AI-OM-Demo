@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>AI智能广告投放助手</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部导航 -->
+        <header class="header">
+            <div class="logo">
+                <h1>🚀 AI广告助手</h1>
+            </div>
+            <nav class="nav" id="main-nav">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">仪表盘</span>
+                </button>
+                <button class="nav-btn" data-tab="monitor">
+                    <span class="nav-icon">👁️</span>
+                    <span class="nav-text">实时监测</span>
+                </button>
+                <button class="nav-btn" data-tab="campaigns">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">活动管理</span>
+                </button>
+                <button class="nav-btn" data-tab="review">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">复盘优化</span>
+                </button>
+                <button class="nav-btn" data-tab="ai-assistant">
+                    <span class="nav-icon">🤖</span>
+                    <span class="nav-text">AI助手</span>
+                </button>
+            </nav>
+            <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span></span><span></span><span></span>
+            </button>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 仪表盘 - 决策导向 -->
+            <div id="dashboard" class="tab-content active">
+                <div class="page-header">
+                    <h2>数据仪表盘</h2>
+                    <div class="time-range-selector">
+                        <button class="time-btn active" data-range="7">7天</button>
+                        <button class="time-btn" data-range="30">30天</button>
+                        <button class="time-btn" data-range="90">90天</button>
+                    </div>
+                </div>
+
+                <!-- 核心决策指标 -->
+                <div class="decision-metrics">
+                    <div class="metric-large highlight-success">
+                        <div class="metric-header">
+                            <span class="metric-icon">💰</span>
+                            <span class="metric-label">总ROI</span>
+                        </div>
+                        <div class="metric-value-large" id="total-roi">0x</div>
+                        <div class="metric-change positive" id="roi-change">+0%</div>
+                        <div class="metric-desc">投资回报率</div>
+                    </div>
+                    <div class="metric-large highlight-info">
+                        <div class="metric-header">
+                            <span class="metric-icon">📊</span>
+                            <span class="metric-label">总花费</span>
+                        </div>
+                        <div class="metric-value-large" id="total-spend">$0</div>
+                        <div class="metric-change" id="spend-change">$0</div>
+                        <div class="metric-desc">已使用预算</div>
+                    </div>
+                    <div class="metric-large highlight-warning">
+                        <div class="metric-header">
+                            <span class="metric-icon">🎯</span>
+                            <span class="metric-label">转化率</span>
+                        </div>
+                        <div class="metric-value-large" id="avg-conversion-rate">0%</div>
+                        <div class="metric-change" id="conversion-change">0%</div>
+                        <div class="metric-desc">平均转化率</div>
+                    </div>
+                </div>
+
+                <!-- 关键指标卡片 -->
+                <div class="key-metrics-grid">
+                    <div class="key-metric-card">
+                        <div class="metric-label-small">总展示</div>
+                        <div class="metric-value" id="total-impressions">0</div>
+                        <div class="metric-trend up">↗ +12.5%</div>
+                    </div>
+                    <div class="key-metric-card">
+                        <div class="metric-label-small">总点击</div>
+                        <div class="metric-value" id="total-clicks">0</div>
+                        <div class="metric-trend up">↗ +8.3%</div>
+                    </div>
+                    <div class="key-metric-card">
+                        <div class="metric-label-small">总转化</div>
+                        <div class="metric-value" id="total-conversions">0</div>
+                        <div class="metric-trend up">↗ +15.2%</div>
+                    </div>
+                    <div class="key-metric-card">
+                        <div class="metric-label-small">平均CPC</div>
+                        <div class="metric-value" id="avg-cpc">$0</div>
+                        <div class="metric-trend down">↘ -5.2%</div>
+                    </div>
+                </div>
+
+                <!-- 活动表现排行 -->
+                <div class="campaign-performance">
+                    <div class="section-title">
+                        <h3>活动表现排行</h3>
+                        <button class="btn-link" onclick="switchTab('campaigns')">查看全部 →</button>
+                    </div>
+                    <div id="top-campaigns-list" class="top-campaigns-list">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <!-- 快速操作 -->
+                <div class="quick-actions">
+                    <h3>快速操作</h3>
+                    <div class="quick-actions-grid">
+                        <button class="quick-action-btn" onclick="switchTab('monitor')">
+                            <span class="action-icon">👁️</span>
+                            <span class="action-text">实时监测</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="switchAIMode('create')">
+                            <span class="action-icon">➕</span>
+                            <span class="action-text">创建活动</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="switchTab('review')">
+                            <span class="action-icon">📈</span>
+                            <span class="action-text">复盘优化</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="showCreateCampaignModal()">
+                            <span class="action-icon">⚡</span>
+                            <span class="action-text">快速创建</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 实时监测 - 动态展示 -->
+            <div id="monitor" class="tab-content">
+                <div class="page-header">
+                    <h2>实时监测</h2>
+                    <div class="real-time-indicator-large">
+                        <span class="real-time-dot"></span>
+                        <span>实时更新中</span>
+                    </div>
+                </div>
+
+                <!-- 实时核心指标 -->
+                <div class="live-metrics-grid" id="live-metrics">
+                    <!-- 动态加载 -->
+                </div>
+
+                <!-- 趋势图表 -->
+                <div class="trends-section">
+                    <div class="section-title">
+                        <h3>趋势分析</h3>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-metric="impressions">展示</button>
+                            <button class="chart-btn" data-metric="clicks">点击</button>
+                            <button class="chart-btn" data-metric="spend">花费</button>
+                            <button class="chart-btn" data-metric="roi">ROI</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div id="main-trend-chart" class="main-trend-chart">
+                            <!-- 主图表 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 活动详细监测 -->
+                <div class="campaign-monitor-section">
+                    <h3>活动详细监测</h3>
+                    <div id="campaign-monitor-list" class="campaign-monitor-list">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <!-- 智能执行建议 -->
+                <div class="action-suggestions-live">
+                    <div class="section-title">
+                        <h3>💡 智能执行建议</h3>
+                        <span class="suggestions-count" id="suggestions-count">0 条建议</span>
+                    </div>
+                    <div id="live-action-suggestions" class="live-suggestions-list">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动管理 -->
+            <div id="campaigns" class="tab-content">
+                <div class="page-header">
+                    <h2>广告活动管理</h2>
+                    <button class="btn btn-primary" onclick="showCreateCampaignModal()">
+                        <span>➕</span> 创建活动
+                    </button>
+                </div>
+                <div class="campaigns-filter">
+                    <button class="filter-btn active" data-status="all">全部</button>
+                    <button class="filter-btn" data-status="active">活跃</button>
+                    <button class="filter-btn" data-status="paused">已暂停</button>
+                    <button class="filter-btn" data-status="draft">草稿</button>
+                </div>
+                <div class="campaigns-list" id="campaigns-list">
+                    <!-- 动态加载 -->
+                </div>
+            </div>
+
+            <!-- 复盘优化 - 建设性建议 -->
+            <div id="review" class="tab-content">
+                <div class="page-header">
+                    <h2>复盘优化</h2>
+                    <div class="review-period">
+                        <select id="review-period" class="period-select" onchange="loadReviewData()">
+                            <option value="7">最近7天</option>
+                            <option value="30">最近30天</option>
+                            <option value="90">最近90天</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 核心洞察 -->
+                <div class="insights-section">
+                    <h3>📊 核心洞察</h3>
+                    <div class="insights-grid" id="insights-grid">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <!-- 关键发现 -->
+                <div class="findings-section">
+                    <h3>🎯 关键发现</h3>
+                    <div id="key-findings" class="findings-list">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <!-- 可执行优化建议 -->
+                <div class="optimization-section">
+                    <div class="section-title">
+                        <h3>🚀 可执行优化建议</h3>
+                        <span class="priority-badge high">优先执行</span>
+                    </div>
+                    <div id="optimization-actions" class="optimization-list">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+
+                <!-- 快速迭代计划 -->
+                <div class="iteration-plan">
+                    <h3>⚡ 快速迭代计划</h3>
+                    <div id="iteration-steps" class="iteration-steps">
+                        <!-- 动态加载 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI助手 - 智能对话 -->
+            <div id="ai-assistant" class="tab-content">
+                <div class="page-header">
+                    <h2>AI智能助手</h2>
+                    <div class="ai-mode-selector">
+                        <button class="ai-mode-btn active" data-mode="chat" onclick="switchAIMode('chat')">💬 对话助手</button>
+                        <button class="ai-mode-btn" data-mode="create" onclick="switchAIMode('create')">➕ 创建广告</button>
+                        <button class="ai-mode-btn" data-mode="analyze" onclick="switchAIMode('analyze')">📊 数据分析</button>
+                    </div>
+                </div>
+
+                <!-- AI对话模式 -->
+                <div id="ai-chat-mode" class="ai-mode-content active">
+                    <div class="ai-chat-container">
+                        <div class="ai-chat-messages" id="ai-chat-messages">
+                            <div class="ai-message ai-message-system">
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    <div class="message-text">你好！我是AI智能广告投放助手，可以帮助你：</div>
+                                    <ul class="message-list">
+                                        <li>创建和优化广告活动</li>
+                                        <li>分析广告表现数据</li>
+                                        <li>提供投放策略建议</li>
+                                        <li>解答广告投放相关问题</li>
+                                    </ul>
+                                    <div class="message-text" style="margin-top: 12px;">有什么可以帮你的吗？</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ai-chat-input-container">
+                            <div class="ai-quick-questions">
+                                <button class="quick-question-btn" onclick="sendQuickQuestion('我想创建一个面向年轻人的产品推广活动，预算500美元')">创建推广活动</button>
+                                <button class="quick-question-btn" onclick="sendQuickQuestion('帮我分析一下当前广告活动的表现')">分析广告表现</button>
+                                <button class="quick-question-btn" onclick="sendQuickQuestion('如何提高广告的转化率？')">优化转化率</button>
+                                <button class="quick-question-btn" onclick="sendQuickQuestion('哪个平台的广告效果最好？')">平台对比</button>
+                            </div>
+                            <div class="ai-chat-input">
+                                <input type="text" id="ai-chat-input" placeholder="输入你的问题，例如：我想创建一个广告活动..." onkeypress="handleChatKeyPress(event)">
+                                <button class="btn btn-primary" onclick="sendAIMessage()">发送</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI创建广告模式 -->
+                <div id="ai-create-mode" class="ai-mode-content" style="display: none;">
+                    <div class="ai-create-guide">
+                        <h3>🚀 AI智能创建流程</h3>
+                        <div class="create-steps">
+                            <div class="create-step">
+                                <span class="step-number">1</span>
+                                <div class="step-content">
+                                    <strong>描述需求</strong>
+                                    <p>告诉我你的广告目标、目标受众、预算等信息</p>
+                                </div>
+                            </div>
+                            <div class="create-step">
+                                <span class="step-number">2</span>
+                                <div class="step-content">
+                                    <strong>AI分析</strong>
+                                    <p>AI会分析你的需求，生成最优的广告策略建议</p>
+                                </div>
+                            </div>
+                            <div class="create-step">
+                                <span class="step-number">3</span>
+                                <div class="step-content">
+                                    <strong>一键创建</strong>
+                                    <p>确认后直接生成广告活动，立即开始投放</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-chat-container">
+                        <div class="ai-chat-messages" id="ai-create-messages">
+                            <div class="ai-message ai-message-system">
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    <div class="message-text">请描述你想要创建的广告活动，例如：</div>
+                                    <div class="message-example">"我想为我的科技产品创建一个面向25-35岁年轻人的广告活动，预算500美元，在Meta平台投放"</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ai-chat-input-container">
+                            <div class="ai-chat-input">
+                                <input type="text" id="ai-create-input" placeholder="描述你的广告需求...">
+                                <button class="btn btn-primary" onclick="sendCreateRequest()">发送</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI数据分析模式 -->
+                <div id="ai-analyze-mode" class="ai-mode-content" style="display: none;">
+                    <div class="ai-analyze-container">
+                        <div class="analyze-prompt">
+                            <h3>📊 数据分析助手</h3>
+                            <p>我可以帮你分析广告表现数据，提供优化建议。你可以问我：</p>
+                            <ul class="analyze-examples">
+                                <li>"分析一下所有活动的ROI表现"</li>
+                                <li>"哪个平台的转化率最高？"</li>
+                                <li>"为什么某个活动的点击率下降了？"</li>
+                                <li>"给我一些优化建议"</li>
+                            </ul>
+                        </div>
+                        <div class="ai-chat-container">
+                            <div class="ai-chat-messages" id="ai-analyze-messages">
+                                <div class="ai-message ai-message-system">
+                                    <div class="message-avatar">🤖</div>
+                                    <div class="message-content">
+                                        <div class="message-text">请告诉我你想分析什么数据？</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ai-chat-input-container">
+                                <div class="ai-chat-input">
+                                    <input type="text" id="ai-analyze-input" placeholder="输入你的分析需求...">
+                                    <button class="btn btn-primary" onclick="sendAnalyzeRequest()">发送</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 创建活动模态框 -->
+    <div id="create-campaign-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>创建广告活动</h2>
+            <form id="create-campaign-form">
+                <div class="form-group">
+                    <label>活动名称</label>
+                    <input type="text" id="campaign-name" required placeholder="例如：春季促销活动">
+                </div>
+                <div class="form-group">
+                    <label>广告平台</label>
+                    <select id="campaign-platform" required>
+                        <option value="meta">Meta (Facebook/Instagram)</option>
+                        <option value="google">Google Ads</option>
+                        <option value="tiktok">TikTok Ads</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>预算（美元）</label>
+                    <input type="number" id="campaign-budget" min="1" step="0.01" required placeholder="500">
+                </div>
+                <div class="form-group">
+                    <label>目标受众（JSON格式，可选）</label>
+                    <textarea id="campaign-audience" rows="3" placeholder='{"age": "25-45", "interests": ["科技"]}'></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">创建</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
